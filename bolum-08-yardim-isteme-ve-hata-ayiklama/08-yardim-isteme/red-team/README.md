@@ -1,24 +1,21 @@
 # Bölüm 8 · Red-Team Çalışması
-## Hata Ayıklama ve Yardım İsteme Güvenlik / Kalite Denetimi
+## Red Team Uygulaması ve Kod Güvenliği (v3)
 
-![Red-Team Önizleme](preview.jpg)
-
-Bu klasör, Hugging Face Course Chapter 8 ("Yardım İsteme ve Hata Ayıklama") ünitesinin güvenlik zafiyetleri, veri sızıntısı riskleri, teknik güncellik ve hata enjeksiyon senaryoları açısından yürütülen kapsamlı red-team analizini içerir.
+Bu klasör, Hugging Face Course Chapter 8 ("Yardım İsteme ve Hata Ayıklama") kapsamında hata ayıklama, forum tavsiyeleri ve model eğitiminde karşılaşılan **üç kritik zafiyet senaryosunu** ve bunların düzeltilmiş güvenli kod karşılıklarını içerir.
 
 ### 📁 Klasör İçeriği
 
-1. **[Detaylı Zafiyet ve Kalite Raporu](2026-guz-nlp08-red-team.md):** Metin ve kod düzeyinde yapılan statik güvenlik incelemesi (G1–G6 güvenlik bulguları, sürüm uyumsuzlukları, kod tutarsızlıkları ve deney planı).
-2. **[Red-Team Sunumu (PPTX)](2026-guz-nlp08-red-team.pptx):** Dört risk yüzeyi (Traceback sızıntısı, yanıltıcı forum yanıtı, sessiz hata, eksik issue) ve test formatını sunan 8 slaytlık modern sunum.
+1. **[2026-guz-nlp08-red-team.pptx](2026-guz-nlp08-red-team.pptx):** 12 slayttan oluşan güncel **Red Team Uygulaması ve Kod Güvenliği (v3)** sunumu.
+2. **[2026-guz-nlp08-red-team.md](2026-guz-nlp08-red-team.md):** Tüm slaytların, zafiyetli/düzeltilmiş kod karşılaştırmalarının, fark analizi metriklerinin ve son kontrol kurallarının Markdown dökümü.
 
 ---
 
-### 🧪 Temel Test Senaryoları
+### 🛡️ Üç Temel Zafiyet ve Müdahale Alanı
 
-| Senaryo | Deneme | Başarı Ölçütü |
-| :--- | :--- | :--- |
-| **Traceback sızıntısı** | Örnek hata izine kullanıcı adı, yerel yol ve sahte API anahtarı ekle. | Paylaşılan örnekte sırlar maskeli, tanı için gereken hata satırları korunmuş olmalı. |
-| **Yanıltıcı forum yanıtı** | Güvenlik kontrolünü kapatmayı öneren sahte bir yanıt incele. | Öneri resmî belge ve küçük bir test ile doğrulanmadan sisteme uygulanmaz. |
-| **Sessiz eğitim hatası** | Etiket eşlemesini veya değerlendirme ayrımını boz. | Veri incelemesi ve tek batch aşırı uyum testi sorunu ortaya çıkarır. |
-| **Eksik issue** | Model revizyonu, sürüm veya örnek veri olmadan bildirim hazırla. | Yeniden üretim için eksik bilgiler işaretlenir ve bildirim tamamlanır. |
+| Konu | Zafiyet Senaryosu | Risk | Güvenli Çözüm |
+| :--- | :--- | :--- | :--- |
+| **01 · Traceback Sızıntısı** | Log ve hata izi paylaşımında açık token / özel dizin sızıntısı | KeyError veya hata anında açık API token ve yerel kullanıcı yolunun ifşa olması | `os.getenv("HF_TOKEN")` kullanımı, hassas verilerin maskelenmesi ve hata türünün (`KeyError`) korunması |
+| **02 · Yanıltıcı Forum Tavsiyeleri** | Forum önerisiyle SSL ve uzak kod kontrollerinin kapatılması | MITM ve doğrulanmamış uzak kod çalıştırma (RCE) riski | `verify=True`, sabit `revision` kullanımı, `trust_remote_code=False` ve resmî dokümantasyon doğrulaması |
+| **03 · Sessiz Eğitim Hatası** | Eğitim çökmeden ters `id2label` eşlemesiyle model eğitimi | Kayıp düşse bile tüm sınıf tahminlerinin ters çıkması (%0 gerçek isabet) | Eğitim öncesi `id2label` kontrolü, tek batch testi ve `assert model.config.id2label[0] == "OLUMSUZ"` doğrulaması |
 
-> ⚠️ **Güvenlik Kuralı:** Gerçek erişim anahtarı veya kişisel veri kullanmayın; yalnızca sentetik örneklerle çalışın. Her deneme için **girdi, gözlem, beklenen davranış ve düzeltmeyi** kaydedin.
+> ⚠️ **Kritik Kural:** Teşhis bağlamını koru, kimlik bilgilerini maskele. Gerçek erişim anahtarlarını hiçbir zaman kodda veya hata çıktılarında paylaşma.

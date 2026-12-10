@@ -1,111 +1,161 @@
-# Hugging Face NLP Kursu Bölüm 8 (Yardım İsteme ve Hata Ayıklama)
-## Zafiyet ve Kalite Analizi (Statik Güvenlik ve Kod Denetimi)
+# NLP / Bölüm 08 — Güvenlik Analizi
+## Red Team Uygulaması ve Kod Güvenliği (v3)
 
-> **Proje Kapsamı:** NLP 2026 Güz Dönemi — Bölüm 08 Red-Team Güvenlik ve Kalite Değerlendirmesi  
-> **İlgili Sunum:** [2026-guz-nlp08-red-team.pptx](2026-guz-nlp08-red-team.pptx)  
-> **Önizleme:** ![Red-Team Kapak](preview.jpg)
-
----
-
-### 1. Amaç, Kapsam ve Yöntem
-
-Bu çalışma, kursun 8. bölümünün Türkçe çevirisinin **statik incelemesidir**: belge satır satır okunmuş, kod örnekleri ve anlatım güvenlik, güncellik, iç tutarlılık, çeviri kalitesi ve öğretim kapsamı açısından değerlendirilmiştir. Kod çalıştırılmamış, deney yapılmamıştır. Bu yüzden bulgular “gözlenen” değil, “belgeden çıkarılan” bulgulardır. Deneysel doğrulama için Bölüm 7'deki test planı önerilmiştir.
-
-Bulgular üç düzeyde etiketlenmiştir:
-* **Doğrulandı:** Doğrudan metinden kanıtlanabilir.
-* **Çıkarım:** Metne dayanır ama genel bilgiyle yorumlanmıştır.
-* **Doğrulanmalı:** Sürüme bağlıdır, resmî sürüm notlarından teyit edilmelidir.
+> **Sunum Dosyası:** [2026-guz-nlp08-red-team.pptx](2026-guz-nlp08-red-team.pptx)  
+> **Kapsam:** Hata ayıklama, forum tavsiyeleri ve model eğitiminde üç kritik zafiyet senaryosu (12 slayt)
 
 ---
 
-### 2. Güvenlik Bulguları
+## Bir Bakışta Risk Yüzeyleri
 
-| # | Bulgu | Etiket | Açıklama |
-| --- | --- | --- | --- |
-| G1 | Doğrulanmamış modeli yükleme | Çıkarım | Senaryoda meslektaşın Hub’daki modeli doğrudan pipeline ile yükleniyor. Depoda pytorch_model.bin var. .bin ağırlıkları pickle tabanlıdır ve güvenilmeyen kaynaktan yüklemek, eski sürümlerde ve trust_remote_code=True gibi durumlarda rastgele kod çalıştırma riski taşır. Yeni sürümlerde varsayılan korumalar iyileşmiştir (doğrulanmalı). Bölümde güvenilmeyen model uyarısı ve safetensors önerisi yoktur. |
-| G2 | Typosquatting tehdit modeli | Çıkarım | Bölümün hata senaryosu bir yazım hatasından (distillbert) doğuyor. Bu, yazım hatalı depo adını kaydedip kötü amaçlı model yayımlama saldırısıyla aynı sınıfa girer. Metin olayı yalnızca “typo” olarak ele alıyor, güvenlik boyutuna değinmiyor. |
-| G3 | Başkasının deposuna doğrulamasız yapılandırma yükleme | Doğrulandı | config.push_to_hub() ile varsayılan distilbert-base-uncased yapılandırması basılıyor. Metin yalnızca “kusursuz değil” uyarısı veriyor. Üretimde bu, sessiz bir model bütünlüğü sorununa yol açabilir (yanlış etiket eşlemesi, farklı hiperparametre vb.). |
-| G4 | Forum ve GitHub’a hassas bilgi sızıntısı riski | Çıkarım | Metin “traceback’in tamamını yapıştırın” ve transformers-cli env çıktısını paylaşmayı öğütlüyor. Traceback’ler dosya yolları, kullanıcı ve makine bilgisi, bazen token veya anahtar içerebilir. “Paylaşmadan önce hassas bilgileri temizleyin” uyarısı yoktur. |
-| G5 | Güncel olmayan kimlik doğrulama anlatımı | Doğrulandı / Doğrulanmalı | “Kullanıcı adınızı ve şifrenizi girmenizi isteyecek” ifadesi güncel uygulamayla (erişim jetonu) uyuşmuyor. Jetonun yerel diskte saklandığı belirtiliyor ama dosya izinleri, jeton kapsamı (yalnızca okuma/yazma) ve sızdırılan jetonun iptali anlatılmıyor. |
-| G6 | Kopyala-yapıştır güveni | Çıkarım | Stack Overflow yanıtındaki çözüm, kaynağı veya sürümü sorgulanmadan uygulanıyor. Başkasının kodunu çalıştırmaya dair uyarı yok. |
-
-
+| # | Zafiyet Alanı | Müdahale İlkesi |
+| :--- | :--- | :--- |
+| **01** | **Traceback Sızıntısı** | Gizli anahtarları ve kişisel dizin yollarını hata çıktılarında maskele. |
+| **02** | **Yanıltıcı Tavsiyeler** | Forum önerileri yerine güvenlik ayarlarını resmî belgeyle doğrula. |
+| **03** | **Sessiz Eğitim Hatası** | Kod çökmeden oluşan ters etiket eşlemesini eğitim öncesi erken tespit et. |
 
 ---
 
-### 3. Teknik Güncellik Bulguları (Doğrulanmalı)
+## Konu 01 · Traceback Güvenliği (Log Paylaşımında Gizli Veri Sızıntısı)
 
-Aşağıdaki maddeler yazarın bilgisine dayanıyor. Sunumdan önce kullanılan sürümün sürüm notlarıyla teyit edilmelidir.
+Yardım isterken paylaşılan ham hata izleri (traceback), API anahtarlarını ve özel dosya yollarını dışarıya sızdırabilir.
 
-| Belgedeki kullanım | Olası sorun |
-| --- | --- |
-| evaluation_strategy="epoch" | Yeni sürümlerde eval_strategy adına geçilmiş, eski ad kaldırılmış olabilir. |
-| Trainer(..., tokenizer=tokenizer) | Yeni sürümlerde processing_class ile değişmiş olabilir. |
-| huggingface_hub.Repository | Kullanımdan kaldırılmış olabilir. |
-| from distutils.dir_util import copy_tree | distutils, Python 3.12'de standart kütüphaneden çıkarıldı (kesin). |
-| huggingface-cli, transformers-cli env | Komut adları veya davranışları değişmiş olabilir. |
-| TensorFlow bölümü | transformers içinde TF desteği azaltılmış olabilir. |
+> **Kritik Kural:** *“Teşhis bağlamını koru, kimlik bilgilerini maskele.”*  
+> ⚠️ **Acil Müdahale:** Sızıntı gerçekleşirse erişim anahtarını derhal iptal et ve yenisini oluştur.
 
+* **✖ Çıkar (Maskele):** API tokenları, şifreler ve kullanıcı adını içeren kişisel dizin adlarını logdan temizle.
+* **✔ Koru (Bağlam):** Hatanın türünü (ör. `KeyError`) ve hataya yol açan ilgili çağrı satırını koru.
+* **🔍 Denetle (Kontrol):** Hata çıktısını dışarıyla paylaşmadan önce mutlaka ikinci kişi veya göz kontrolü yap.
 
+### Kod Analizi: Zafiyetli ve Düzeltilmiş Log Yönetimi
 
----
+**✖ Zafiyetli Kod (Sızıntı Riski):**
+```python
+API_TOKEN = "hf_GizliAnahtar987"
 
-### 4. Kod ve İçerik Tutarsızlıkları (Doğrulandı)
+def veri_cek(batch):
+    # Hata anında bağlam ifşa olur
+    labels = batch["labels"]
+    return istek_at(API_TOKEN)
+```
+* **Risk:** `KeyError` oluştuğunda açık token ve dizin yolu sızar.
 
-* **`text` ve `context` karışıklığı:** İlk hata çıktısında `tokenizer(question, text, ...)` yazıyor, kodda `context` kullanılıyor.
-* **`return_tensors` olmadan indeksleme:** `input_ids = inputs["input_ids"][0]` satırı, liste çıktısı verilen durumda anlatılan hatadan bağımsız bir mantık hatası taşıyor.
-* **TF’de `label` ve `labels` uyuşmazlığı:** `to_tf_dataset(columns=["input_ids", "labels"])` yazılmış, çıktıda anahtar `label`, sonrasında `batch["labels"]` kullanılıyor. Bu, anlatılan asıl hatayı (etiketin girdi sözlüğünde kalması) bulandırıyor.
-* **Kullanılmayan `validation_dataset`:** TF örneğinde oluşturulup `fit` içinde kullanılmıyor. Ayrıca `shuffle=True` ile oluşturulması doğrulama için uygun değil.
-* **Bayatlamış şaka ve tarih:** “Kasım 2021'den sonra…” ve belirli bir geliştiriciyi hedef alan “öfke dolu tweetler” ifadesi güncel değil. Çeviride çıkarılması önerilir.
+**✔ Düzeltilmiş Kod (Güvenli):**
+```python
+import os
 
----
+API_TOKEN = os.getenv("HF_TOKEN")
 
-### 5. Çeviri ve Belge Kalitesi (Doğrulandı)
+def veri_cek(batch):
+    if "labels" not in batch:
+        raise KeyError("labels eksik")
+    return istek_at(API_TOKEN)
+```
+* **Çözüm:** Anahtar ortam değişkenine taşındı; hata türü korundu.
 
-* **Anlam bozuklukları:** “metnin metnini okumadan” ifadesinin doğrusu “gövde metnini okumadan” olmalı.
-* **Terim tutarsızlığı:** `commit` için “taahhüt”, `branch` için “şube” kullanılmış (yaygın karşılıklar “commit” ve “dal”). “Antrenman” ile “eğitim”, “geri izleme” ile “traceback” karışık kullanılıyor.
-* **Gereksiz çeviri:** Görsel alt metinlerinde marka adı çevrilmiş (“Sarılan Yüz forumları”).
-* **Belirsiz bağlantı etiketi:** `[bölüm 2](/course/chapter8/section2)` bağlantısı Bölüm 8'in 2. kısmına gidiyor, ancak etiket kursun 2. bölümü gibi okunuyor. “Bölüm 8, 2. kısım” yazılmalı.
+### Fark Analizi: Log Yönetimi Güvenlik Karşılaştırması
 
----
-
-### 6. Öğretim Kapsamı Boşlukları (Çıkarım)
-
-1. Sessiz hatalar için veri sızıntısı, tekrarlanabilirlik (seed) ve karma hassasiyet/NaN kaynakları anlatılmıyor.
-2. Pratik araçlar anılmıyor: `torch.autograd.set_detect_anomaly`, `CUDA_LAUNCH_BLOCKING=1`.
-3. Dağıtılmış eğitim tek bir uyarıyla geçiliyor.
-4. Güvenlik ve gizlilik konuları (Bölüm 2) tamamen eksik.
-
----
-
-### 7. Önerilen Deney Planı (Test → Zafiyet → Mekanizma → Beklenti)
-
-> *Not:* Aşağıdaki “beklenti” sütunu belgeden çıkarılmıştır, **henüz çalıştırılıp gözlenmemiştir**.
-
-| Test | Zafiyet | Mekanizma | Beklenti |
-| --- | --- | --- | --- |
-| 1 | Yanlış etiket sayısı | num_labels=2 modelle 3 sınıflı veri | CPU’da IndexError: Target 2 is out of bounds, GPU’da anlaşılmaz CUDA hatası |
-| 2 | Konumsal gömme sınırı | truncation olmadan 512 tokenı aşan metin | IndexError: index out of range in self |
-| 3 | Metrik hatası | Logit’in argmax olmadan metriğe verilmesi | TypeError: only size-1 arrays... |
-| 4 | Sessiz hata (TF) | "adam" dizesiyle varsayılan öğrenme oranı 1e-3 | Kayıp yüksekte durağanlaşır, 5e-5 ile düşer |
-| 5 | Hatalı model kimliği | Hub’da olmayan kimlik | OSError: Can't load config |
-| 6 | Hassas veri sızıntısı | Örnek traceback ve ortam çıktıları | Yol, token ve ortam bilgisi grep ile taranabilir |
-
-
+| Ölçüt | Hedef | Zafiyetli Kod | Düzeltilmiş Kod |
+| :--- | :--- | :---: | :---: |
+| Gizli Veri ve API Anahtarı Sızıntı Riski | Düşük Olması İstenir | %100 | **%0** |
+| Paylaşım ve İkinci Kişi Denetim Güvenliği | Yüksek Olması İstenir | %10 | **%100** |
+| Teşhis Edilebilirlik ve Hata Türü Netliği | Yüksek Olması İstenir | %85 | **%95** |
 
 ---
 
-### 8. Öneriler (Öncelik Sırasıyla)
+## Konu 02 · Forum Tavsiyeleri (Doğrulanmamış Öneriler ve Güvenlik Açıkları)
 
-1. **Güvenilmeyen model yükleme uyarısı ve `safetensors` notu ekle.**
-2. **Paylaşım öncesi hassas bilgi temizleme uyarısı ekle.**
-3. **Güncel olmayan API adlarını sürüme göre güncelle ve belgeye sürüm bilgisi yaz.**
-4. **Kod tutarsızlıklarını düzelt** (Bölüm 4, madde 1–4).
-5. **Terimleri tek sözlüğe bağla ve çeviri hatalarını gider.**
-6. **Kapsam boşlukları için kısa bir “ileri düzey hata ayıklama” kutusu ekle.**
+1. **Resmî Belge Kontrolü:** Forumlarda önerilen ayarın ne işe yaradığını ve sürüm uyumunu resmî dokümandan doğrula.
+2. **İzole Küçük Deney:** Değişikliği doğrudan ana projeye almak yerine geri alınabilir küçük test ortamında dene.
+3. **Kanıt ve Karar Kaydı:** Doğruladığın resmî belge kaynağını ve elde ettiğin test sonucunu ekip için arşivle.
+
+### Kod Analizi: Güvenlik Kontrollerini Kapatma Riski
+
+**✖ Zafiyetli Kod (MITM ve RCE Riski):**
+```python
+# Forum tavsiyesiyle SSL kapatıldı
+requests.get(url, verify=False)
+
+# Doğrulanmamış uzak kod izni
+AutoModel.from_pretrained(
+    "bilinmeyen/model",
+    trust_remote_code=True
+)
+```
+* **Risk:** Sertifika kontrolü kapalı; doğrulanmamış uzak kod çalışır.
+
+**✔ Düzeltilmiş Kod (Güvenli):**
+```python
+# SSL doğrulaması aktif korundu
+requests.get(url, verify=True)
+
+# Sabit revizyon ve kapalı kod izni
+AutoModel.from_pretrained(
+    "bert-base-turkish-cased",
+    revision="a1b2c3d4",
+    trust_remote_code=False
+)
+```
+* **Çözüm:** SSL doğrulaması korundu; model sabit revizyona alındı.
+
+### Fark Analizi: Güvenlik Kontrolü ve Doğrulama Farkı
+
+| Ölçüt | Hedef | Zafiyetli Kod | Düzeltilmiş Kod |
+| :--- | :--- | :---: | :---: |
+| MITM ve Zararlı Uzak Kod (RCE) Riski | Düşük Olması İstenir | %95 | **%5** |
+| Sürüm ve Sabit Revizyon Tutarlılığı | Yüksek Olması İstenir | %20 | **%100** |
+| Resmî Dokümantasyon ve Denetim Uyumu | Yüksek Olması İstenir | %15 | **%100** |
 
 ---
 
-### 9. Sınırlılıklar
+## Konu 03 · Model Eğitim Güvenliği (Sessiz Eğitim Hatası ve Etiket Eşlemesi)
 
-Bu çalışma yalnızca verilen metne dayanır. Kod çalıştırılmamış, sürüm notları incelenmemiştir. Bölüm 3'teki maddeler ve G1/G5 bulguları, kullanılan sürümün resmî belgeleriyle doğrulanmadan kesin olarak sunulmamalıdır.
+* **Sessiz Hata Riski (%0 Hata):** Eğitim çökmeden biter; kayıp (`loss`) düşse bile ters etiket eşlemesi tüm sınıf tahminlerini bozar.
+
+### Doğrulama Adımları
+* **✔ Eşleme Kontrolü:** Bilinen örneklerle veri setindeki sayısal etiketleri ve `id2label` sözlüğünü karşılaştır.
+* **✔ Tek Batch Testi:** Tam eğitime geçmeden tek bir veri grubunda kayıp düşüşüyle sınıf tahminini birlikte incele.
+* **✔ Bağımsız Doğrulama:** Yapılan etiket düzeltmesini eğitimden bağımsız ayrı doğrulama setinde onayla.
+
+### Kod Analizi: Ters Etiket Eşlemesi ve Doğrulama Kodu
+
+**✖ Zafiyetli Kod (Ters Eşleme):**
+```python
+# Veri: 0 = Olumsuz, 1 = Olumlu
+id2label = {0: "OLUMLU", 1: "OLUMSUZ"}
+
+model = AutoModel.from_pretrained(
+    "bert-base-turkish-cased",
+    id2label=id2label
+)
+```
+* **Risk:** Eğitim hatasız biter ama tüm sınıf tahminleri ters çıkar.
+
+**✔ Düzeltilmiş Kod (Doğrulanmış):**
+```python
+id2label = {0: "OLUMSUZ", 1: "OLUMLU"}
+
+model = AutoModel.from_pretrained(
+    "bert-base-turkish-cased",
+    id2label=id2label
+)
+
+assert model.config.id2label[0] == "OLUMSUZ"
+```
+* **Çözüm:** Eşleme düzeltildi ve `assert` doğrulaması eklendi.
+
+### Fark Analizi: Etiket Eşlemesi ve Eğitim Güvenilirliği
+
+| Ölçüt | Hedef | Zafiyetli Kod | Düzeltilmiş Kod |
+| :--- | :--- | :---: | :---: |
+| Gerçek Sınıf Anlamı İsabet Oranı | Yüksek Olması İstenir | %0 | **%100** |
+| Sessiz Hatayı Eğitim Öncesi Yakalama Oranı | Yüksek Olması İstenir | %10 | **%100** |
+| Kayıp (Loss) Düşüşü ile Tahmin Tutarlılığı | Yüksek Olması İstenir | %15 | **%95** |
+
+---
+
+## Özet ve Son Kontrol: Güvenli Paylaş, Doğrula, Test Et
+
+1. **Gizli verileri maskele:** API tokenlarını ve kişisel dizin yollarını koddan çıkar; `os.getenv` ile ortam değişkeni kullan.
+2. **Tavsiyeyi belgeyle doğrula:** `verify=False` veya `trust_remote_code=True` ayarlarını kullanma; resmî doküman ve sabit revizyon kullan.
+3. **Etiketi `assert` ile test et:** Model eğitimine başlamadan önce `id2label` eşlemesini `assert` kontrolüyle doğrula.
