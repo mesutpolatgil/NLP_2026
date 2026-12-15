@@ -1,0 +1,143 @@
+{
+  "split": "validation",
+  "sample_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "target_tokens": 50,
+  "mean_absolute_error": 43.2,
+  "ortalama_tekrar": 0.5036398079920367,
+  "tekrar_eden_cumle": 33,
+  "cumle": 62,
+  "ortalama_ozet_f1": 0.13287969945168032,
+  "records": [
+    {
+      "prompt": "SUBREDDIT: r/AskReddit\n\nTITLE: How do you sabotage your workplace?  I'll start.\n\nPOST: I work as a cook in a restaurant and ever since my old boss got fired, the new guy has been a real prick.  Even so, he's been pretty lenient about making food for yourself on the job, but has been increasingly stingy about making food for servers, runners, etc.  Not to mention he tried to short me on a paycheck.  Anyway I was never shy about taking food from work, but now I do it more than I ever did or would need to.\n\nTaking a meal home is frowned upon--and I do it anyway--but I also find myself taking home food that isn't perishable (jars of nutella) or that I don't even want and won't use (coconut milk?!?).  Also I took a shit-ton of saran wrap for my windows when it got cold.\n\nTL;DR:",
+      "answer": " I'm not sure how to sabotage my workplace, but I'm not sure how to take food home.\n\nI'm not sure how to take food home.\n\nI'm not sure how to take food home.\n\nI'm not sure how to take food home.\n\nI'm not sure how to take food home.\n\nI'm not sure how to take food home.\n\nI'm not sure how to take food home.\n\nI",
+      "token_count": 96,
+      "absolute_error": 46,
+      "hit_generation_limit": true,
+      "tekrar_orani": 0.765625,
+      "tekrar_eden_cumle": 5,
+      "cumle": 7,
+      "ozet_f1": 0.045454545454545456,
+      "referans": " On top of stealing shit I need and use, I steal shit I don't even want because my boss is a dick."
+    },
+    {
+      "prompt": "SUBREDDIT: r/tifu\n\nTITLE: TIFU by almost crashing my dad's car\n\nPOST: Ok so this happened a few days ago but then again most posts here rant from today.\n\nSo I Am a learner driver who learning on a manual car, now as you can imagine, I hate hill starts to the point where I'll do anything to avoid them.  Now to the fuck up, I was coming a particular hill which in my eyes was almost vertcle, I was about 30 meters from the light when it turned orange, so naturally I started to panic and speed up. There just so happened to be one of those dick head drivers who was turning at this hill and has already stopped HALF IN HIS LANE AND HALF IN MINE!! So there I was foot down on the accelarator comming up to this guy, my dad told me to stop three times before he watched me swerve away from the other driver and about to run the now red light. This is where I wish it ended but no, because the light went red other cars could go, this is where my dad got really mad! Not only did I swerve one way to get away from the dick driver but I also swerved the opposite way from another car.  \n\nMy da was absolutely furious with me. Made me Pull the car over and swap drivers, he then proceeded to shout at me the rest of the way home. I honestly thought he was going to throw me out of the window\n\nTL;DR:",
+      "answer": " I was driving a manual car and I was trying to avoid a hill start, but I was so scared I swerved the wrong way. I was also trying to avoid a dick driver who was turning at the hill. I was also trying to avoid a car that was going the wrong way. I was also trying to avoid a car that was going the wrong way. I was also trying to avoid a car that was going the wrong way. I was also trying to avoid",
+      "token_count": 96,
+      "absolute_error": 46,
+      "hit_generation_limit": true,
+      "tekrar_orani": 0.4883720930232558,
+      "tekrar_eden_cumle": 2,
+      "cumle": 6,
+      "ozet_f1": 0.16363636363636366,
+      "referans": " I swerved out of the way of two cars almost hitting both of them just so I wouldn't stop at a hill"
+    },
+    {
+      "prompt": "SUBREDDIT: r/relationships\n\nTITLE: EX-FWB[27/f] Wishes to get back in contact and be  friends. I'm [25/m] not so sure....\n\nPOST: I was seeing a girl for around 4 months, and we were essentially FWB. We had a lot of problems, we have very different personalities and we literally broke up and got back together every other week it seemed. Well last time we broke up it was a really bad argument, and she basically laid into me. \n\nEarlier today she sends me a long email message basically saying that although we had our issues we got on okay as friends, which is sort of true. She apologised for having a go at me, but still I'm not sure I've forgiven her. She is now offering the opportunity to just be friends, which is what I had suggested several times before and she shot me down. Now I could essentially get what I always wanted, but I don't want it anymore. I've moved on and I just feel like whatever situation  we are in we will just keep arguing.\n\nIs it bad to just kind of reject her offer of friendship? How do I go about doing that without her being angry or being pissed off?\n\nTL;DR:",
+      "answer": " I've been in a relationship for 4 months and I've been feeling really bad about it. I've been trying to get back in touch with her, but she's not really interested. I've been trying to get her to be friends, but she's not really interested either. I'm not sure if I should just accept her offer of friendship, or if I should just be friends.",
+      "token_count": 80,
+      "absolute_error": 30,
+      "hit_generation_limit": false,
+      "tekrar_orani": 0.12698412698412698,
+      "tekrar_eden_cumle": 0,
+      "cumle": 4,
+      "ozet_f1": 0.20689655172413796,
+      "referans": " Ex-FWB Wishes to \"just be friends\" I feel as though it's a bad idea. How do I let her down easily?"
+    },
+    {
+      "prompt": "SUBREDDIT: r/AskReddit\n\nTITLE: Can someone please help me fix my micro SD card?\n\nPOST: Ok so here's the situation. I got a nook color and I liked it. Then I got the SanDisk SD card for it, an 8gig card.\n\nThen I experimented with Nook honey or whatever it was called, and it worked fine, put in the card and the nook boots into nook honey. Then I took the card out and put it away so I could boot the nook up normally. \n\nSo the nook gets full and I decide I want to wipe the card and just use it as normal for now. And.. I pop it in and it says \"boot\" and it's only 117mb. I tried to reformat it and it still says it's only 113mb usable. This is an 8 gig card.\n\nTL;DR:",
+      "answer": " I tried to reformat the card and it still says it's only 113mb usable. I tried to reformat the card and it still says it's only 113mb usable. I tried to reformat the card and it still says it's only 113mb usable. I tried to reformat the card and it still says it's only 113mb usable. I tried to reformat the card and it still says it",
+      "token_count": 96,
+      "absolute_error": 46,
+      "hit_generation_limit": true,
+      "tekrar_orani": 0.7692307692307692,
+      "tekrar_eden_cumle": 3,
+      "cumle": 5,
+      "ozet_f1": 0.18604651162790697,
+      "referans": " I turned an 8gig microSD card into a 113mb card, how can I fix the card back to new?"
+    },
+    {
+      "prompt": "SUBREDDIT: r/relationships\n\nTITLE: I [20f] was rejected for saying \"I love you\" and am feeling a little low. How can I look at my situation in a more positive light?\n\nPOST: I [20f] have been with my boyfriend [21m] for six months. He's incredible, it's the best relationship I've ever had, and I love him. But, he doesn't feel the same way, and admits to being afraid to think that way because he's graduating at the end of the year and most likely will be leaving me.\n\nI've had guys say they love me and then take it back, so I appreciate his honesty. Unfortunately, the logical part of my head doesn't control my tear ducts.\n\nAdmittedly, I really had my hopes up that he'd be saying \"I love you\" soon. I was looking for something to differentiate me from the other girls he knows. My boyfriend has a lot of female friends, and he's extremely affectionate with all of them. He practically dates them all  - takes them on one-on-one outings and stays up all night with them when  they're going through a rough time. He's a good friend, and I love that about him.\n\nBut on the other hand, I feel like the only thing that sets me apart from his friends is that he fucks me. And that doesn't feel so great.\n\nSo how can I look at this differently?\n\nTL;DR:",
+      "answer": " I'm feeling low and I'm not sure how to look at this situation.",
+      "token_count": 16,
+      "absolute_error": 34,
+      "hit_generation_limit": false,
+      "tekrar_orani": 0.0,
+      "tekrar_eden_cumle": 0,
+      "cumle": 1,
+      "ozet_f1": 0.18181818181818185,
+      "referans": " I told my boyfriend I love him and he rejected me. Now I don't feel like I'm special to him."
+    },
+    {
+      "prompt": "SUBREDDIT: r/dating_advice\n\nTITLE: How to start talking and then asking out girl you used to be friends with but it has been a while.\n\nPOST: So the title might seem strange but trust me it sounds less weird in a larger description. Anyways I go to a Catholic military school. We have this huge formal dance and I have to bring someone from the sister school. So I think I know who I would like to ask, but how can I even start talking to her again. We used to be friends 2 years ago. But we kind of just went different ways. Funny how we both ended up going to the same joint schools after going to public school together for a while. But to the point, how can I start talking to her again? The schools only see each other 4 times over the year. I don't want to start an awkward message online either. What should I do? (Also this would probably only be for the dance I don't really have time during the day for a solid relationship since I have practice twice a day from 4 am to 6 am then 4pm until 6pm but if the chance came then maybe ages Me:17 Her:17)\n\nTL;DR:",
+      "answer": " I am not sure how to start talking to her again. I am not sure how to start talking to her again. I am not sure how to start talking to her again. I am not sure how to start talking to her again. I am not sure how to start talking to her again. I am not sure how to start talking to her again. I am not sure how to start talking to her again. I am not sure how to start talking to her again.",
+      "token_count": 96,
+      "absolute_error": 46,
+      "hit_generation_limit": true,
+      "tekrar_orani": 0.872093023255814,
+      "tekrar_eden_cumle": 7,
+      "cumle": 8,
+      "ozet_f1": 0.11009174311926603,
+      "referans": " Want to ask girl I haven't talked to in a while to dance. How can I without seeming like a sketch?"
+    },
+    {
+      "prompt": "SUBREDDIT: r/relationship_advice\n\nTITLE: Me[31f], him [27m] just moved in together... I can't help but fee like he's completely lost interest.\n\nPOST: We just moved to a big row house in a city. We both share the second floor and there are three more people living upstairs and downstairs as well. I do have my own room...Unfortunately everyone is really busy and people are rarely home. \n\nI've tried fun stuff for him...leaving notes, buying him some big purchases (i know, i know), having dinner ready, other surprises.Some sexy surprises too... a lot of the times he'd rather play computer games than have sex with me ( I know, I know... reddit gf/wife syndrome)but even more that that he's just too tired to talk or have sex even. \n\nHe used to be so romantic and cute. Obviously the honeymoon phase is over, but I feel he's not even trying. I've even expressed we could have an open relationship (just none of that junk would happen in the house)... and I've told him how I feel. He says he understands, tells me he loves me, but tit's a lot of talk and no action. He used to make me feel loved and spacial... I don't want to go though the motions. Is the chase over? Having just signed a year's lease makes is so much more complicated:-/\n\nTL;DR:",
+      "answer": " I'm not sure if I should just let him go or try to find a new partner. I'm not sure if he's really lost interest or if he's just not interested. I'm not sure if he's really lost interest or if he's just not interested. I'm not sure if he's really lost interest or if he's just not interested. I'm not sure if he's really lost interest or if he's just not interested. I'm not sure if",
+      "token_count": 96,
+      "absolute_error": 46,
+      "hit_generation_limit": true,
+      "tekrar_orani": 0.6133333333333333,
+      "tekrar_eden_cumle": 3,
+      "cumle": 6,
+      "ozet_f1": 0.10526315789473682,
+      "referans": " we just moved in, afraid he's lost interest. I've tried loads of stuff.. don't know what to do..."
+    },
+    {
+      "prompt": "SUBREDDIT: r/relationships\n\nTITLE: Me [22 M] with my ex [21 F] of a little over 2 years. Have been \"broken-up\" for months but continued to see each other casually. She is finally moving on and seeing someone else. I'm sad. Parents and family adored her. Need advice on to break the news and get back in the game.\n\nPOST: Hi All, \n\nSo I was totally into this girl but it is finally fizzing out. I've pretty much been in denial about the whole thing since we've \"broken up\" but it's finally now catching up to me because she's seeing someone else now. Friends and family still talk like she's my girlfriend. I know it wasn't healthy just pushing it away for so long but I need to face the music.\n\nMy family basically treated her like family because they liked her so much. I'm wondering if anyone else has had an experience like this? \n\nIdk maybe I'm just kind of venting. This sucks.\n\nTL;DR:",
+      "answer": " I'm really sorry.\n\nEDIT:\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI'm really sorry.\n\nI",
+      "token_count": 96,
+      "absolute_error": 46,
+      "hit_generation_limit": true,
+      "tekrar_orani": 0.8205128205128205,
+      "tekrar_eden_cumle": 11,
+      "cumle": 13,
+      "ozet_f1": 0.034482758620689655,
+      "referans": " lingered around this girl for way too long. I'm high and dry now. Need a pep-talk."
+    },
+    {
+      "prompt": "SUBREDDIT: r/relationships\n\nTITLE: Me [22F] with my boyfriend [22 M] one year, finding LDR hard and wanting some advice\n\nPOST: So I've been exclusive with my boyfriend for nearly a year now, long distance for a few months. Our relationship wasn't always long distance, we used to live in the same city but I got accepted into medical school and had to move. He works in research and is applying for jobs in my city so that we can be together again in the future.\n\nI guess I'm just finding it hard to feel loved and desired with all this physical distance between us and I was hoping to get some advice or encouragement from fellow redditors on things we can do to close the (figurative) distance and perhaps some words of encouragement. Stories on how you did it or how friends have made a LDR work for them would also be much appreciated as one tends to not hear about when things work our so much. \n\nI have no desire to end the relationship and I love him very much.\n\nTL;DR:",
+      "answer": " I've been with my boyfriend for nearly a year now, long distance for a few months. We used to live in the same city but I got accepted into medical school and had to move. He works in research and is applying for jobs in my city so that we can be together again in the future.\n\nI'm looking for advice on how to close the distance and how to find a new partner.\n\nI'm not sure if I should be dating him",
+      "token_count": 96,
+      "absolute_error": 46,
+      "hit_generation_limit": true,
+      "tekrar_orani": 0.0,
+      "tekrar_eden_cumle": 0,
+      "cumle": 5,
+      "ozet_f1": 0.19801980198019803,
+      "referans": " 22F and 24M, 1 yr, now in LDR: seeking advice and encouragement on how to handle the distance."
+    },
+    {
+      "prompt": "SUBREDDIT: r/relationships\n\nTITLE: Me [20 M] with my friend[19F] Good spontaneous thing/date to do with her after not seeing in a while HELP There is some good tension in the air\n\nPOST: Ok so recently this chick from high school and I started talking again its been a couple days now since initiation. Weve hooked up and been to several parties together and there was defs something there (she was a schooling year below me). \n\nWeve been texting and shit sharing some nostalgia and all but wanna get a date going. Should i just ask her if she wants to come down to the beach with some wine lol? i mean the worst thing that could happen she says no. \n\nBasically anyone else been in a similat scenario ? what happened? you can ask more on the situation shes just smoking if you know what i mean.\n\nTL;DR:",
+      "answer": " she isnt interested in a date, but she is interested in a party.\n\nEDIT:\n\nI am not sure if this is the right place to ask her. I am not sure if she is interested in a date or not. I am not sure if she is interested in a party or not. I am not sure if she is interested in a date or not. I am not sure if she is interested in a party or not. I am not sure",
+      "token_count": 96,
+      "absolute_error": 46,
+      "hit_generation_limit": true,
+      "tekrar_orani": 0.5802469135802469,
+      "tekrar_eden_cumle": 2,
+      "cumle": 7,
+      "ozet_f1": 0.09708737864077671,
+      "referans": " get a date/fling going on again with a girl from high school ( this is my first post here cheers)"
+    }
+  ]
+}

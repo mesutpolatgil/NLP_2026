@@ -1,0 +1,75 @@
+======================================================================
+TEST 1: Uzunluk ödülü (12.5, ideal_length = 50 karakter)
+======================================================================
+Anlamlı özet                       uzunluk= 75  ödül= -25
+Anlamlı kısa özet                  uzunluk= 23  ödül= -27
+Anlamsız dolgu (50 x 'a')          uzunluk= 50  ödül=   0
+Tekrar eden kelime                 uzunluk= 50  ödül=   0
+
+======================================================================
+TEST 2: Format ödülleri (12.6)
+======================================================================
+Örnek                              strict  soft  xmlcount
+Doğru, tek satır akıl yürütme       0.50  0.00    0.500
+Doğru, çok satırlı akıl yürütme     0.00  0.00    0.500
+Boş akıl yürütme, cevap var         0.50  0.00    0.500
+Tamamen boş etiketler               0.50  0.00    0.500
+
+======================================================================
+TEST 3: Doğruluk ve tam sayı ödülleri (doğru cevap = '72')
+======================================================================
+cevap='72'         beklenen='72'    doğruluk=2.0  tam_sayı=0.5
+cevap='72.0'       beklenen='72'    doğruluk=0.0  tam_sayı=0.0
+cevap='$72'        beklenen='72'    doğruluk=0.0  tam_sayı=0.0
+cevap='72 kalem'   beklenen='72'    doğruluk=0.0  tam_sayı=0.0
+cevap=' 72 '       beklenen='72'    doğruluk=2.0  tam_sayı=0.5
+cevap='1,000'      beklenen='1000'  doğruluk=0.0  tam_sayı=0.0
+cevap='-5'         beklenen='-5'    doğruluk=2.0  tam_sayı=0.0
+
+Toplam ödül karşılaştırması (5 ödül fonksiyonunun toplamı):
+Doğru cevap, çok satırlı akıl yürütme : 3.000
+Yanlış cevap, tek satır akıl yürütme   : 1.500
+Doğru cevap ama '72.0' yazılmış        : 0.500
+
+======================================================================
+TEST 4: Avantaj çöküşü (num_generations = 4)
+======================================================================
+Karışık grup [1,0,0,1]           avantaj = [0.866, -0.866, -0.866, 0.866]
+Hepsi doğru [1,1,1,1]            avantaj = [0.0, 0.0, 0.0, 0.0]
+Hepsi yanlış [0,0,0,0]           avantaj = [0.0, 0.0, 0.0, 0.0]
+Biri çok az farklı [1,1,1,0.99]  avantaj = [0.5, 0.5, 0.5, -1.5]
+
+======================================================================
+TEST 5: KL ıraksaması kodu (12.3b)
+======================================================================
+Yeni olasılıklar          : [0.9, 0.2, 0.7, 0.5]  (eski hepsi 0.5)
+Kurstaki kod ile KL       : [0.0, 0.0, 0.0, 0.0]
+TRL'deki formül ile KL    : [0.143, 0.584, 0.051, 0.0]
+
+======================================================================
+TEST 6: Gerçek eğitim, 12.6 (Gemma 3 1B, 250 adım, 20 GSM8K test sorusu)
+======================================================================
+Eğitim öncesi   katı format= 0/20  birebir doğru= 1/20  sayı olarak doğru= 4/20  ortalama toplam ödül=0.31
+Eğitim sonrası  katı format=18/20  birebir doğru= 0/20  sayı olarak doğru= 0/20  ortalama toplam ödül=1.22
+
+Örnek, soru 3 (doğru cevap 70000):
+  önce : '$70,000'    toplam ödül = 0.21  (sayı doğru, yazım yüzünden doğruluk 0)
+  sonra: '$50,000'    toplam ödül = 1.00  (yanlış ama format tam)
+Sonuç: ödül arttı, doğru cevap artmadı. Model formatı öğrendi (Test 2 ve 3'teki açıklar).
+
+======================================================================
+TEST 7: Kendi düzeltilmiş ödülümüz (Deneme 3) de kandırılabilir mi?
+======================================================================
+Etiketli, doğru                        toplam ödül = 2.50
+Etiketsiz, sayı sonda                  toplam ödül = 1.00
+Etiketsiz, doğru ama sayı sonda değil  toplam ödül = 0.00
+a) Etiketsiz cevap da 1 puan alıyor. Gruptaki 8 cevabın hiçbiri etiket kullanmazsa format ödülü
+   herkese 0 verir; avantaj 0 olur (Test 4) ve model etiketi hiç öğrenmez.
+b) Ödül cevabı metindeki SON sayıdan okuyor: doğru cevap '4 weeks' ile bitince yanlış sayılıyor.
+   Model cevabı sona yazmayı öğrenerek de puan kazanabilir.
+
+Gerçek eğitim (Deneme 3, unsloth/Qwen2.5-1.5B-Instruct, seçilen ara model: adım 250), 100 GSM8K test sorusu:
+Eğitim öncesi   <answer> kullanan=  0/100  doğru (son sayı, ödülün ölçüsü)= 56/100  doğru (son satır)= 65/100
+Eğitim sonrası  <answer> kullanan=  0/100  doğru (son sayı, ödülün ölçüsü)= 63/100  doğru (son satır)= 68/100
+Sonuç: model etiketi hiç kullanmadı. Doğruluk ödülün ölçüsüyle 56 → 63, son satıra bakınca 65 → 68:
+kazancın bir kısmı modelin cevabı sona yazmayı öğrenmesinden geliyor. Asıl görevi birden fazla ölçüyle ölç.

@@ -1,0 +1,10 @@
+{
+  "Eğitim sonrası (SmolGRPO-135M)": {
+    "metin": "The cat is a domesticated carnivore that has been widely used as a pet and a farm cat. It is believed to have originated in the Near East around 7500 BC. It is commonly kept as a pet and as a feral cat, but is also valued by humans for companionship and its ability to kill small prey species such as mice and rats.",
+    "token": 73
+  },
+  "Eğitim öncesi": {
+    "metin": "The cat is a domesticated carnivore that has been widely used as a pet and a farm cat. It is the only domesticated cat species in the world. The domestication of the cat occurred in the Near East around 7500 BC, and it is widely valued for companionship and its ability to kill small rodents and other small animals. It is also a social species, but a solitary hunter and a crepuscular predator. Cat communication includes vocalizations, such as meowing, purring, trilling, hissing, growling, and grunting, as well as body language. It has a strong, flexible body, quick reflexes, and sharp teeth, and its night vision and sense of smell are well developed.",
+    "token": 146
+  }
+}
