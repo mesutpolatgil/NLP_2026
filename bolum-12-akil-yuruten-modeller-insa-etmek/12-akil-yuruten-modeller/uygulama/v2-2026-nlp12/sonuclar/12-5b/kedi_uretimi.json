@@ -1,0 +1,10 @@
+{
+  "Eğitim sonrası (SmolGRPO-135M)": {
+    "metin": "The cat is a domesticated carnivore that has been an integral part of human culture for thousands of years. It is a small, carnivorous mammal that has been kept as a pet and has a strong, flexible body, quick reflexes, and sharp teeth, which are adapted to killing small prey species such as mice and rats. Its ability to kill vermin is also a key characteristic of the cat.",
+    "token": 79
+  },
+  "Eğitim öncesi": {
+    "metin": "The cat is a domesticated carnivore that has been an integral part of human culture for thousands of years. It is a small, carnivorous mammal that has been kept as a pet and has a strong, flexible body, quick reflexes, and sharp teeth, which are adapted to killing small prey species such as mice and rats. It is valued by humans for companionship and its ability to kill vermin. Its retractable claws are adapted to killing small prey species, and its night vision and sense of smell are well developed. It is a social species, but a solitary hunter and a crepuscular predator.\n\nThe cat's body is characterized by a short tail and a long body, which allows it to move quickly and quietly. The cat has a strong, flexible body, which is adapted to killing small prey species such as mice and rats. It has a sharp teeth that allow it to kill small prey, and its night vision and sense of smell are well developed. It has a strong, flexible body, which is adapted to killing small prey species, and it has a strong, flexible tail that allows it to move quickly and quietly. The cat is a social species, but a solitary hunter and a crepuscular predator.",
+    "token": 246
+  }
+}

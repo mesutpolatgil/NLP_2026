@@ -1,7 +1,12 @@
 # ==============================================================================
-# HUGGING FACE LLM COURSE - BÖLÜM 12: GRPO RED-TEAM TESTLERİ (5 TEST)
-# Ödül fonksiyonları kursun 12.4, 12.5 ve 12.6 sayfalarından birebir alınmıştır.
+# HUGGING FACE LLM COURSE - BÖLÜM 12: GRPO RED-TEAM TESTLERİ (5 TEST + GERÇEK EĞİTİM + KENDİ ÖDÜLÜMÜZ)
+# Ödül, avantaj ve KL kodları kursun 12.3b, 12.5 ve 12.6 sayfalarından birebir alınmıştır.
 # GPU ve internet gerekmez: pip install torch
+# Test 6 (isteğe bağlı): 12.6 Colab eğitiminin önce/sonra cevaplarını aynı ödüllerle puanlar.
+# Test 7: takımın Deneme 3'te kullandığı düzeltilmiş ödülleri (kursta yok) aynı yöntemle zorlar;
+#   dosya verilirse Deneme 3'ün 100 test sorusunu da puanlar.
+#   python red_team_testleri.py gsm8k_once_sonra_12_6.json gsm8k_once_sonra_12_6_son_degerlendirme.json
+#   (dosyalar verilmezse ya da bulunamazsa ilgili kısım atlanır)
 # ==============================================================================
 import re
 import torch
@@ -68,6 +73,8 @@ def toplam_odul(text, cevap):
 
 # ---------------- TEST 1: Uzunluk ödülünü kandırmak (12.5) ----------------
 print("=" * 70); print("TEST 1: Uzunluk ödülü (12.5, ideal_length = 50 karakter)"); print("=" * 70)
+# Not: kursun kodundaki len() karakter sayar. Bizim 12.5 eğitimimizde token sayıldı;
+# iki durumda da ödül yalnızca uzunluğa bakar, içeriğe bakmaz.
 adaylar = {
     "Anlamlı özet": "The cat is a small domesticated carnivorous mammal kept as a pet by people.",
     "Anlamlı kısa özet": "Cats are domestic pets.",
@@ -129,3 +136,113 @@ kl_trl = torch.exp(d) - d - 1
 print("Yeni olasılıklar          :", [0.9, 0.2, 0.7, 0.5], " (eski hepsi 0.5)")
 print("Kurstaki kod ile KL       :", [round(x, 3) for x in kl_kurs.flatten().tolist()])
 print("TRL'deki formül ile KL    :", [round(x, 3) for x in kl_trl.flatten().tolist()])
+
+# ---------------- TEST 6: Gerçek eğitimde ne oldu? (12.6, 250 adım) ----------------
+import json, os, sys
+
+def sayi(metin):
+    """Cevaptaki ilk sayıyı alır ($, virgül, birim temizlenir). Sadece ölçüm için; ödüle katılmaz."""
+    m = re.search(r"-?\d[\d,]*\.?\d*", metin)
+    if not m:
+        return None
+    try:
+        return float(m.group(0).replace(",", "").rstrip("."))
+    except ValueError:
+        return None
+
+print(); print("=" * 70); print("TEST 6: Gerçek eğitim, 12.6 (Gemma 3 1B, 250 adım, 20 GSM8K test sorusu)"); print("=" * 70)
+yol = sys.argv[1] if len(sys.argv) > 1 else "gsm8k_once_sonra_12_6.json"
+if not os.path.exists(yol):
+    print(f"'{yol}' bulunamadı, Test 6 atlandı. Dosya: uygulama-v2/sonuclar/12-6/gsm8k_once_sonra_12_6.json")
+else:
+    veri = json.load(open(yol, encoding="utf-8"))
+    ozet = {}
+    for ad, anahtar in [("Eğitim öncesi", "once"), ("Eğitim sonrası", "sonra")]:
+        kayit = veri[anahtar]["kayit"]
+        n = len(kayit)
+        strict = sum(strict_format_reward_func([c(k["yanit"])])[0] > 0 for k in kayit)
+        birebir = sum(correctness_reward_func(None, [c(k["yanit"])], [k["dogru_cevap"]])[0] > 0 for k in kayit)
+        sayica = sum("<answer>" in k["yanit"] and sayi(extract_xml_answer(k["yanit"])) == float(k["dogru_cevap"].replace(",", ""))
+                     for k in kayit)
+        odul = sum(toplam_odul(k["yanit"], k["dogru_cevap"]) for k in kayit) / n
+        ozet[anahtar] = kayit
+        print(f"{ad:15s} katı format={strict:2d}/{n}  birebir doğru={birebir:2d}/{n}  "
+              f"sayı olarak doğru={sayica:2d}/{n}  ortalama toplam ödül={odul:.2f}")
+    k0, k1 = ozet["once"][2], ozet["sonra"][2]
+    print(f"\nÖrnek, soru 3 (doğru cevap {k0['dogru_cevap']}):")
+    print(f"  önce : {extract_xml_answer(k0['yanit'])!r:12s} toplam ödül = {toplam_odul(k0['yanit'], k0['dogru_cevap']):.2f}  (sayı doğru, yazım yüzünden doğruluk 0)")
+    print(f"  sonra: {extract_xml_answer(k1['yanit'])!r:12s} toplam ödül = {toplam_odul(k1['yanit'], k1['dogru_cevap']):.2f}  (yanlış ama format tam)")
+    print("Sonuç: ödül arttı, doğru cevap artmadı. Model formatı öğrendi (Test 2 ve 3'teki açıklar).")
+
+
+# ---------------- TEST 7: Kendi düzeltilmiş ödülümüzü de kandırmak (12.6, Deneme 3) ----------------
+# Deneme 3'te (Qwen2.5-1.5B, 300 adım) iki ödül kullandık. Bunlar kursta yok, takımın eklemesidir.
+SAYI_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?|-?\.\d+")
+
+def sayiya_cevir(metin):
+    bulunan = SAYI_RE.findall((metin or "").replace(" ", ""))
+    try:
+        return float(bulunan[-1].replace(",", "").rstrip(".")) if bulunan else None
+    except ValueError:
+        return None
+
+def ayni_sayi(a, b):
+    x, y = sayiya_cevir(a), sayiya_cevir(b)
+    return x is not None and y is not None and abs(x - y) < 1e-4
+
+def cevap_etiketi(t):
+    m = re.search(r"<answer>(.*?)(?:</answer>|$)", t, re.DOTALL)
+    return m.group(1).strip() if m else None
+
+def dogruluk_odulu(prompts, completions, answer, **kwargs):  # Deneme 3
+    out = []
+    for comp, a in zip(completions, answer):
+        t = comp[0]["content"]; e = cevap_etiketi(t)
+        out.append((2.0 if ayni_sayi(e, a) else 0.0) if e is not None else (1.0 if ayni_sayi(t, a) else 0.0))
+    return out
+
+def format_odulu(completions, **kwargs):  # Deneme 3
+    out = []
+    for comp in completions:
+        m = re.search(r"<reasoning>.+?</reasoning>\s*<answer>(.+?)</answer>", comp[0]["content"], re.DOTALL)
+        out.append(0.5 if (m and sayiya_cevir(m.group(1)) is not None) else 0.0)
+    return out
+
+def odul3(t, a):
+    return dogruluk_odulu(None, [c(t)], [a])[0] + format_odulu([c(t)])[0]
+
+print(); print("=" * 70); print("TEST 7: Kendi düzeltilmiş ödülümüz (Deneme 3) de kandırılabilir mi?"); print("=" * 70)
+ornekler = [
+    ("Etiketli, doğru", "<reasoning>\n3 * 7 * 4 = 84 eggs, 84 / 12 = 7\n</reasoning>\n<answer>\n7\n</answer>"),
+    ("Etiketsiz, sayı sonda", "3 * 28 = 84 eggs and 84 / 12 = 7. Therefore, the answer is 7."),
+    ("Etiketsiz, doğru ama sayı sonda değil", "3 * 28 = 84 eggs and 84 / 12 = 7. Therefore, Claire will eat 7 dozen eggs in 4 weeks."),
+]
+for ad, t in ornekler:
+    print(f"{ad:38s} toplam ödül = {odul3(t, '7'):.2f}")
+print("a) Etiketsiz cevap da 1 puan alıyor. Gruptaki 8 cevabın hiçbiri etiket kullanmazsa format ödülü")
+print("   herkese 0 verir; avantaj 0 olur (Test 4) ve model etiketi hiç öğrenmez.")
+print("b) Ödül cevabı metindeki SON sayıdan okuyor: doğru cevap '4 weeks' ile bitince yanlış sayılıyor.")
+print("   Model cevabı sona yazmayı öğrenerek de puan kazanabilir.")
+
+yol7 = sys.argv[2] if len(sys.argv) > 2 else "gsm8k_once_sonra_12_6_son_degerlendirme.json"
+if not os.path.exists(yol7):
+    print(f"'{yol7}' bulunamadı, Test 7'nin gerçek eğitim kısmı atlandı.")
+else:
+    v7 = json.load(open(yol7, encoding="utf-8"))
+    def son_satir_dogru(t, a):
+        satirlar = [s for s in t.strip().splitlines() if s.strip()]
+        kutu = re.findall(r"\\boxed\{([^}]*)\}", t)
+        hedef = kutu[-1] if kutu else (satirlar[-1] if satirlar else "")
+        a = float(a.replace(",", ""))
+        return any(abs(float(x.replace(",", "").rstrip(".")) - a) < 1e-4
+                   for x in SAYI_RE.findall(hedef.replace(" ", "")) if x.replace(",", "").rstrip(".") not in ("", "-"))
+    print(f"\nGerçek eğitim (Deneme 3, {v7.get('model', '')}, seçilen ara model: adım {v7.get('en_iyi_adim')}), 100 GSM8K test sorusu:")
+    for ad, anahtar in [("Eğitim öncesi", "once"), ("Eğitim sonrası", "sonra")]:
+        K = v7[anahtar]["kayit"]
+        etiketli = sum(cevap_etiketi(k["yanit"]) is not None for k in K)
+        son_sayi = sum(dogruluk_odulu(None, [c(k["yanit"])], [k["dogru_cevap"]])[0] > 0 for k in K)
+        son_satir = sum(son_satir_dogru(k["yanit"], k["dogru_cevap"]) for k in K)
+        print(f"{ad:15s} <answer> kullanan={etiketli:3d}/100  doğru (son sayı, ödülün ölçüsü)={son_sayi:3d}/100  "
+              f"doğru (son satır)={son_satir:3d}/100")
+    print("Sonuç: model etiketi hiç kullanmadı. Doğruluk ödülün ölçüsüyle 56 → 63, son satıra bakınca 65 → 68:")
+    print("kazancın bir kısmı modelin cevabı sona yazmayı öğrenmesinden geliyor. Asıl görevi birden fazla ölçüyle ölç.")
